@@ -52,7 +52,9 @@ def main():
         try:
             if s not in STORES: raise ValueError("unknown store")
             a, b = dt.date.fromisoformat(f["from"]), dt.date.fromisoformat(f["to"])
-            if not (b >= TODAY and a <= TODAY + dt.timedelta(days=1) and 2 <= (b - a).days <= 15): raise ValueError(f"dates {a} to {b}")
+            # up to 3 days early is fine, unless it would push out a flyer that's still on
+            now = old.get(s); clear = not now or now["to"] <= TODAY.isoformat() or now["from"] == f["from"]
+            if not (b >= TODAY and a <= TODAY + dt.timedelta(days=3 if clear else 1) and 2 <= (b - a).days <= 15): raise ValueError(f"dates {a} to {b}")
             good, seen = [], set()
             for d in f["deals"]:
                 try:
